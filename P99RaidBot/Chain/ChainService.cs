@@ -61,19 +61,48 @@ public sealed class ChainService
 
         var old = session.State;
         await PostPanelAsync(session, channel);
-        if (old is { PanelChannelId: { } oldChannelId, PanelMessageId: { } oldMessageId })
+        await DeletePanelMessageAsync(old);
+    }
+
+    /// <summary>Takes the panel away until the next /setup. Returns a message for the user.</summary>
+    public async Task<string> RemovePanelAsync(ulong guildId)
+    {
+        var session = Get(guildId);
+        using var _ = await session.LockAsync();
+
+        var old = session.State;
+        if (old.PanelMessageId is null)
         {
-            try
+            return "There's no panel to remove. Run **/setup** to add one.";
+        }
+
+        // Forget the panel before deleting it, or the bot would post it again.
+        await session.RemovePanelAsync();
+        return await DeletePanelMessageAsync(old)
+            ? "Done. The panel is gone and I've left voice. Run **/setup** whenever you want it back."
+            : $"The panel is switched off and I've left voice, but I couldn't delete its message in <#{old.PanelChannelId}>. You can delete it yourself.";
+    }
+
+    private async Task<bool> DeletePanelMessageAsync(ChainState state)
+    {
+        if (state is not { PanelChannelId: { } channelId, PanelMessageId: { } messageId })
+        {
+            return true;
+        }
+
+        try
+        {
+            if (await _client.GetChannelAsync(channelId) is IMessageChannel channel)
             {
-                if (await _client.GetChannelAsync(oldChannelId) is IMessageChannel oldChannel)
-                {
-                    await oldChannel.DeleteMessageAsync(oldMessageId);
-                }
+                await channel.DeleteMessageAsync(messageId);
             }
-            catch (HttpException ex)
-            {
-                _logger.LogInformation("Could not delete the old panel in server {Guild}: {Reason}", guildId, ex.Message);
-            }
+
+            return true;
+        }
+        catch (HttpException ex)
+        {
+            _logger.LogInformation("Could not delete the old panel in server {Guild}: {Reason}", state.GuildId, ex.Message);
+            return ex.DiscordCode is DiscordErrorCode.UnknownMessage or DiscordErrorCode.UnknownChannel;
         }
     }
 

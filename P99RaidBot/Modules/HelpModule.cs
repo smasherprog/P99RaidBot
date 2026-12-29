@@ -40,6 +40,7 @@ public class HelpModule(ChainService chains) : InteractionModuleBase<SocketInter
         .AddField("Commands",
             "**/help**: Shows this message.\n"
             + "**/setup**: Puts the panel in a channel or thread, or moves it. Needs the **Manage Server** permission.\n"
+            + "**/remove**: Takes the panel away and leaves voice until someone runs /setup again. Delay and voice are kept. Needs the **Manage Server** permission.\n"
             + "**/version**: Shows which version is running and when it was deployed.\n"
             + "**/ping**: Checks that I'm online.")
         .AddField("Good to know",

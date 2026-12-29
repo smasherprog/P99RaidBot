@@ -48,6 +48,14 @@ public class ChainModule(ChainService chains) : InteractionModuleBase<SocketInte
         }
     }
 
+    [SlashCommand("remove", "Take the CH chain panel away until someone runs /setup again")]
+    [DefaultMemberPermissions(GuildPermission.ManageGuild)]
+    public async Task RemoveAsync()
+    {
+        await DeferAsync(ephemeral: true);
+        await FollowupAsync(await chains.RemovePanelAsync(Context.Guild.Id), ephemeral: true);
+    }
+
     [ComponentInteraction(ChainPanel.NumberId + "*")]
     public Task NumberAsync(int number) => ChangeAsync(session => Task.FromResult(session.ToggleNumber(number)));
 

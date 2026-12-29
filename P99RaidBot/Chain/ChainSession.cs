@@ -28,6 +28,13 @@ public sealed class ChainSession(ChainState state, ChainStore store, IVoice voic
     public void SetPanel(ulong channelId, ulong messageId) =>
         Update(_state with { PanelChannelId = channelId, PanelMessageId = messageId });
 
+    /// <summary>Forgets the panel and leaves voice, because without a panel nobody could stop the chain.</summary>
+    public async Task RemovePanelAsync()
+    {
+        Update(_state with { PanelChannelId = null, PanelMessageId = null });
+        await LeaveAsync();
+    }
+
     public void SetDelay(int seconds) =>
         Update(_state with { DelaySeconds = Math.Clamp(seconds, 1, ChainState.MaxDelaySeconds) });
 
