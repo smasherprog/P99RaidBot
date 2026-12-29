@@ -1,5 +1,6 @@
-trigger: none   # deploys only when you press Run
-
+trigger:   # deploys only when you press Run
+ - main
+ 
 pool:
   vmImage: ubuntu-latest
 
