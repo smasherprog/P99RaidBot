@@ -61,7 +61,7 @@ public class AudioTests
             .BuildServiceProvider();
         await interactions.AddModulesAsync(typeof(ChainPanel).Assembly, services);
 
-        Assert.Equal(["ping", "setup"], interactions.SlashCommands.Select(c => c.Name).Order());
+        Assert.Equal(["help", "ping", "setup", "version"], interactions.SlashCommands.Select(c => c.Name).Order());
         Assert.Equal(
             new[] { ChainPanel.NumberId + "*", ChainPanel.DelayId, ChainPanel.SpeakerId, ChainPanel.StartId, ChainPanel.StopId, ChainPanel.PauseId, ChainPanel.ResumeId, ChainPanel.JoinId, ChainPanel.LeaveId }.Order(),
             interactions.ComponentCommands.Select(c => c.Name).Order());

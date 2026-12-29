@@ -9,6 +9,15 @@
     <DefaultItemExcludes>$(DefaultItemExcludes);data/**</DefaultItemExcludes>
   </PropertyGroup>
 
+  <!-- What /version shows. Azure Pipelines numbers every build, e.g. 20261228.3, and .NET adds the commit after it. -->
+  <PropertyGroup>
+    <InformationalVersion>local build</InformationalVersion>
+    <InformationalVersion Condition="'$(BUILD_BUILDNUMBER)' != ''">$(BUILD_BUILDNUMBER)</InformationalVersion>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(BUILD_BUILDNUMBER)' != ''">
+    <AssemblyMetadata Include="BuildTime" Value="$([System.DateTime]::UtcNow.ToString('yyyy-MM-ddTHH:mm:ssZ'))" />
+  </ItemGroup>
+
   <ItemGroup>
     <!-- A nightly build, because voice encryption fails in 3.20.2 ("MLS welcome lists unrecognized user ID").
          Go back to a normal release, and delete nuget.config, once one newer than 3.20.2 is out.

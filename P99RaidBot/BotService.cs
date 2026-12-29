@@ -3,6 +3,7 @@ using Discord;
 using Discord.Interactions;
 using Discord.LibDave;
 using Discord.LibDave.Binding;
+using Discord.Net;
 using Discord.WebSocket;
 using P99RaidBot.Chain;
 
@@ -66,10 +67,36 @@ public sealed class BotService(
         _started = true;
         chains.RestoreAll();
         await interactions.RegisterCommandsGloballyAsync();
+        await RemoveServerCommandsAsync();
 
         logger.LogInformation(
-            "{Bot} is ready in {Count} server(s). Invite it with https://discord.com/oauth2/authorize?client_id={Id}&scope=bot+applications.commands&permissions={Permissions}",
-            client.CurrentUser, client.Guilds.Count, client.CurrentUser.Id, (ulong)InvitePermissions);
+            "{Bot} version {Version} is ready in {Count} server(s). Invite it with https://discord.com/oauth2/authorize?client_id={Id}&scope=bot+applications.commands&permissions={Permissions}",
+            client.CurrentUser, BotVersion.Current.Number, client.Guilds.Count, client.CurrentUser.Id, (ulong)InvitePermissions);
+    }
+
+    /// <summary>
+    /// Removes commands that belong to a single server. This bot registers its commands for every server at once, which
+    /// replaces the previous list, but an older version also left some in individual servers.
+    /// </summary>
+    private async Task RemoveServerCommandsAsync()
+    {
+        foreach (var guild in client.Guilds)
+        {
+            try
+            {
+                var old = await guild.GetApplicationCommandsAsync();
+                if (old.Count > 0)
+                {
+                    await guild.DeleteApplicationCommandsAsync();
+                    logger.LogInformation(
+                        "Removed old commands from {Server}: {Commands}", guild.Name, string.Join(", ", old.Select(c => c.Name)));
+                }
+            }
+            catch (HttpException ex)
+            {
+                logger.LogWarning(ex, "Could not remove old commands from {Server}", guild.Name);
+            }
+        }
     }
 
     private async Task OnInteractionAsync(SocketInteraction interaction) =>
