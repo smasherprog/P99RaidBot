@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="P99RaidBot.Tests/P99RaidBot.Tests.csproj" />
+  <Project Path="P99RaidBot/P99RaidBot.csproj" />
+</Solution>

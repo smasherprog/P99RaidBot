@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Not in the solution: it's only needed to make new clips, and its packages are large. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="KokoroSharp.CPU" Version="0.8.5" />
+    <PackageReference Include="System.Speech" Version="11.0.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="../../P99RaidBot/Audio/Speakers.cs" />
+  </ItemGroup>
+
+</Project>
