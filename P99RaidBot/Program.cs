@@ -19,9 +19,12 @@ builder.Services.AddSingleton(sp => new InteractionService(sp.GetRequiredService
 
 builder.Services.AddSingleton(new ClipLibrary(Path.Combine(AppContext.BaseDirectory, "Audio", "Clips")));
 builder.Services.AddSingleton<DiscordVoice>();
-builder.Services.AddSingleton(sp => new ChainStore(
-    Path.Combine(builder.Environment.ContentRootPath, builder.Configuration["Storage:Path"] ?? "data"),
-    sp.GetRequiredService<ILogger<ChainStore>>()));
+
+// On Azure App Service, updates replace the app's own folder but leave the rest of /home alone.
+var onAzure = Environment.GetEnvironmentVariable("WEBSITE_SITE_NAME") is not null;
+var dataFolder = Path.Combine(
+    builder.Environment.ContentRootPath, builder.Configuration["Storage:Path"] ?? (onAzure ? "/home/data" : "data"));
+builder.Services.AddSingleton(sp => new ChainStore(dataFolder, sp.GetRequiredService<ILogger<ChainStore>>()));
 builder.Services.AddSingleton<ChainService>();
 builder.Services.AddHostedService<BotService>();
 
