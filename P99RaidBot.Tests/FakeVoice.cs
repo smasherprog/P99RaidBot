@@ -14,6 +14,9 @@ public sealed class FakeVoice : IVoice
     public bool FailToConnect { get; set; }
     public bool FailToSpeak { get; set; }
 
+    /// <summary>How long a clip hangs before failing, as it does when the connection drops.</summary>
+    public TimeSpan HangBeforeFailing { get; set; }
+
     public IEnumerable<string> Clips => Spoken.Select(s => s.Clip);
 
     public Task ConnectAsync(ulong guildId, ulong channelId)
@@ -33,12 +36,16 @@ public sealed class FakeVoice : IVoice
         return Task.CompletedTask;
     }
 
-    public Task SayAsync(ulong guildId, string speaker, string clip, CancellationToken cancellationToken = default)
+    public async Task SayAsync(ulong guildId, string speaker, string clip, CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
         Spoken.Enqueue((speaker, clip, Stopwatch.GetTimestamp()));
         _said.Release();
-        return FailToSpeak ? throw new InvalidOperationException("Not connected to voice.") : Task.CompletedTask;
+        if (FailToSpeak)
+        {
+            await Task.Delay(HangBeforeFailing, CancellationToken.None);
+            throw new InvalidOperationException("Not connected to voice.");
+        }
     }
 
     /// <summary>Waits until this many clips in total have been spoken.</summary>

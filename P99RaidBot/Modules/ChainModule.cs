@@ -19,7 +19,15 @@ public class ChainModule(ChainService chains) : InteractionModuleBase<SocketInte
     {
         await DeferAsync(ephemeral: true);
 
-        IMessageChannel target = channel ?? (IMessageChannel)Context.Channel;
+        // Discord doesn't tell the bot about private threads it hasn't been added to.
+        if ((channel ?? (IMessageChannel?)Context.Channel) is not { } target)
+        {
+            await FollowupAsync(
+                $"I can't see this thread yet. Mention {Context.Client.CurrentUser.Mention} in it to add me, then run **/setup** again.",
+                ephemeral: true);
+            return;
+        }
+
         if (!((SocketGuildUser)Context.User).GetPermissions((IGuildChannel)target).ViewChannel)
         {
             await FollowupAsync("You don't have access to that channel.", ephemeral: true);

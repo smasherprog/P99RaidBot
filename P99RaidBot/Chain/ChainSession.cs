@@ -226,7 +226,7 @@ public sealed class ChainSession(ChainState state, ChainStore store, IVoice voic
         {
             await voice.SayAsync(_state.GuildId, _state.Speaker, clip, stop);
         }
-        catch (Exception ex) when (!stop.IsCancellationRequested)
+        catch (Exception ex) when (ex is not OperationCanceledException || !stop.IsCancellationRequested)
         {
             // Keep the chain going: the connection may be about to recover.
             logger.LogWarning(ex, "Could not play {Clip} in server {Guild}", clip, _state.GuildId);

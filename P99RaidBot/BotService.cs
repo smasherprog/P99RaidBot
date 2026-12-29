@@ -62,9 +62,10 @@ public sealed class BotService(
             return;
         }
 
-        await interactions.RegisterCommandsGloballyAsync();
+        // Rejoin voice first, so a problem registering commands can't stop it.
         _started = true;
         chains.RestoreAll();
+        await interactions.RegisterCommandsGloballyAsync();
 
         logger.LogInformation(
             "{Bot} is ready in {Count} server(s). Invite it with https://discord.com/oauth2/authorize?client_id={Id}&scope=bot+applications.commands&permissions={Permissions}",
